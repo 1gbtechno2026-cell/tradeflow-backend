@@ -10,7 +10,7 @@ import type { AddressDetails, LogLevel } from "../types.js";
  * check's probe (httpProbe.ts — reads the payment page, never pays).
  *
  * THIS MODULE HAS NO PAY STEP and must never get one: the pay call, the
- * card hand-off and onBeforePay live only in httpCheckout.ts. The probe
+ * card hand-off and the pre-pay hook live only in httpCheckout.ts. The probe
  * imports this module and not that one; test/pincodeCannotPay.test.ts fails
  * if the probe's import graph reaches the pay call.
  *

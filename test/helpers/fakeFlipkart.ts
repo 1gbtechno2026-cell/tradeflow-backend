@@ -8,7 +8,7 @@
  * every call is recorded on `calls`. Nothing leaves the machine — a URL the
  * fake does not know answers 599 and is recorded too.
  */
-import { httpEngineDeps } from "../../src/services/httpCheckout.js";
+import { httpEngineDeps } from "../../src/services/httpCheckoutSteps.js";
 
 export interface FakeCall {
   method: string;

@@ -1,0 +1,1990 @@
+{
+ "dry run, address already right": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 1,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "asgardCheckoutFlow": false,
+      "consentRequired": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_INIT",
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "preferredPayOptions": [],
+      "type": "CHECKOUT_PAYMENT_TOKEN_GENERATE"
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "isPartialPageLoadEnabled": false,
+      "pageSlotsMap": [],
+      "pageFetchRequest": {
+       "pageUri": ""
+      },
+      "type": "CART_REMOVE",
+      "items": [
+       {
+        "productId": "MOBTESTPID000001",
+        "listingId": "LSTMOBTESTPID000001ABCDEF:ACC0001:P:A-0001:U:SPCMS"
+       }
+      ],
+      "marketPlaces": [],
+      "pageUri": "/viewcart?exploreMode=TRUE&marketplace=FLIPKART",
+      "pageNumber": 1,
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   }
+  ],
+  "answer": {
+   "kind": "dry_run",
+   "token": "PNTESTTOKEN0001",
+   "checkoutTotal": 12345,
+   "deliveryDays": 3,
+   "deliveryText": "Delivery by Thu Dec 3",
+   "addressId": "CNTCT0001",
+   "exitIp": "203.0.113.7",
+   "productName": "Invented Phone 5G (Black, 128 GB)",
+   "cartCleaned": true
+  },
+  "timingSteps": [
+   "session",
+   "cart_view",
+   "cart_add",
+   "checkout_init",
+   "checkout_summary",
+   "checks",
+   "payment_token",
+   "cart_cleanup"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "info [http] exit IP 203.0.113.7",
+   "info [http] checkout opened on DC 2 · /viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+   "info [http] checkout summary · address CNTCT0001 · pin 560001 serviceable=true · total ₹12345 · sla 3 d (Delivery by Thu Dec 3) · gst n/a · checkout CHK0001",
+   "info [http] DRY RUN — payment token obtained in <n> ms; nothing bought; cart cleaned"
+  ]
+ },
+ "dry run, address edited and selected, a foreign cart line removed": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "isPartialPageLoadEnabled": false,
+      "pageSlotsMap": [],
+      "pageFetchRequest": {
+       "pageUri": ""
+      },
+      "type": "CART_REMOVE",
+      "items": [
+       {
+        "productId": "OTHERPID00000001",
+        "listingId": "LSTOTHERLISTING00001XYZ:ACC0001:P:A-0001:U:SPCMS"
+       }
+      ],
+      "marketPlaces": [],
+      "pageUri": "/viewcart?exploreMode=TRUE&marketplace=FLIPKART",
+      "pageNumber": 1,
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 1,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "asgardCheckoutFlow": false,
+      "consentRequired": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_INIT",
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "GET",
+    "url": "https://2.rome.api.flipkart.com/api/1/contacts",
+    "body": null
+   },
+   {
+    "method": "PUT",
+    "url": "https://2.rome.api.flipkart.com/api/3/user/contact",
+    "body": {
+     "name": "Invented Name",
+     "addressLine1": "42 Invented Road",
+     "addressLine2": "Invented Layout",
+     "city": "Bengaluru",
+     "state": "Karnataka",
+     "pincode": "560001",
+     "phone": "9000000002",
+     "locationTypeTag": "HOME",
+     "contactId": "CNTCT0001"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "checkoutUpsertGroupRequest": {
+       "cartItemRefIds": [
+        "LSTMOBTESTPID000001ABCDEF:0:VER-1:U"
+       ],
+       "contactId": "CNTCT0002",
+       "preferredMarketplace": "FLIPKART"
+      },
+      "expressCoFlow": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 0,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_CHANGE_SHIPPING_ADDRESS"
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "preferredPayOptions": [],
+      "type": "CHECKOUT_PAYMENT_TOKEN_GENERATE"
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "isPartialPageLoadEnabled": false,
+      "pageSlotsMap": [],
+      "pageFetchRequest": {
+       "pageUri": ""
+      },
+      "type": "CART_REMOVE",
+      "items": [
+       {
+        "productId": "MOBTESTPID000001",
+        "listingId": "LSTMOBTESTPID000001ABCDEF:ACC0001:P:A-0001:U:SPCMS"
+       }
+      ],
+      "marketPlaces": [],
+      "pageUri": "/viewcart?exploreMode=TRUE&marketplace=FLIPKART",
+      "pageNumber": 1,
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   }
+  ],
+  "answer": {
+   "kind": "dry_run",
+   "token": "PNTESTTOKEN0001",
+   "checkoutTotal": 12345,
+   "deliveryDays": 3,
+   "deliveryText": "Delivery by Thu Dec 3",
+   "addressId": "CNTCT0002",
+   "exitIp": "203.0.113.7",
+   "productName": "Invented Phone 5G (Black, 128 GB)",
+   "cartCleaned": true
+  },
+  "timingSteps": [
+   "session",
+   "cart_view",
+   "cart_add",
+   "checkout_init",
+   "checkout_summary",
+   "address_fix",
+   "checks",
+   "payment_token",
+   "cart_cleanup"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "info [http] exit IP 203.0.113.7",
+   "info [http] removed 1 other item(s) from the cart (LSTOTHERLISTING00001XYZ)",
+   "info [http] checkout opened on DC 2 · /viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+   "info [http] address book: edited Delhi 110001 into Bengaluru 560001 (contact CNTCT0002)",
+   "info [http] checkout summary · address CNTCT0002 · pin 560001 serviceable=true · total ₹12345 · sla 3 d (Delivery by Thu Dec 3) · gst n/a · checkout CHK0001",
+   "info [http] DRY RUN — payment token obtained in <n> ms; nothing bought; cart cleaned"
+  ]
+ },
+ "card hand-off": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 1,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "asgardCheckoutFlow": false,
+      "consentRequired": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_INIT",
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "GET",
+    "url": "https://2.rome.api.flipkart.com/api/1/contacts",
+    "body": null
+   },
+   {
+    "method": "PUT",
+    "url": "https://2.rome.api.flipkart.com/api/3/user/contact",
+    "body": {
+     "name": "Invented Name",
+     "addressLine1": "42 Invented Road",
+     "addressLine2": "Invented Layout",
+     "city": "Bengaluru",
+     "state": "Karnataka",
+     "pincode": "560001",
+     "phone": "9000000002",
+     "locationTypeTag": "HOME",
+     "contactId": "CNTCT0001"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "checkoutUpsertGroupRequest": {
+       "cartItemRefIds": [
+        "LSTMOBTESTPID000001ABCDEF:0:VER-1:U"
+       ],
+       "contactId": "CNTCT0002",
+       "preferredMarketplace": "FLIPKART"
+      },
+      "expressCoFlow": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 0,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_CHANGE_SHIPPING_ADDRESS"
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "preferredPayOptions": [],
+      "type": "CHECKOUT_PAYMENT_TOKEN_GENERATE"
+     }
+    }
+   }
+  ],
+  "answer": {
+   "kind": "card_handoff",
+   "token": "PNTESTTOKEN0001",
+   "payPageUrl": "https://pay.flipkart.com/payments?token=PNTESTTOKEN0001",
+   "dc": "2",
+   "checkoutTotal": 12345,
+   "deliveryDays": 3,
+   "deliveryText": "Delivery by Thu Dec 3",
+   "addressId": "CNTCT0002",
+   "exitIp": "203.0.113.7",
+   "productName": "Invented Phone 5G (Black, 128 GB)"
+  },
+  "timingSteps": [
+   "session",
+   "cart_view",
+   "cart_add",
+   "checkout_init",
+   "checkout_summary",
+   "address_fix",
+   "checks",
+   "payment_token"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "info [http] exit IP 203.0.113.7",
+   "info [http] checkout opened on DC 2 · /viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+   "info [http] address book: edited Delhi 110001 into Bengaluru 560001 (contact CNTCT0002)",
+   "info [http] checkout summary · address CNTCT0002 · pin 560001 serviceable=true · total ₹12345 · sla 3 d (Delivery by Thu Dec 3) · gst n/a · checkout CHK0001",
+   "info [http] card hand-off — Flipkart side done in <n> ms on DC 2; browser takes the payment page"
+  ]
+ },
+ "COD placed": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 1,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "asgardCheckoutFlow": false,
+      "consentRequired": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_INIT",
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "GET",
+    "url": "https://2.rome.api.flipkart.com/api/1/contacts",
+    "body": null
+   },
+   {
+    "method": "PUT",
+    "url": "https://2.rome.api.flipkart.com/api/3/user/contact",
+    "body": {
+     "name": "Invented Name",
+     "addressLine1": "42 Invented Road",
+     "addressLine2": "Invented Layout",
+     "city": "Bengaluru",
+     "state": "Karnataka",
+     "pincode": "560001",
+     "phone": "9000000002",
+     "locationTypeTag": "HOME",
+     "contactId": "CNTCT0001"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "checkoutUpsertGroupRequest": {
+       "cartItemRefIds": [
+        "LSTMOBTESTPID000001ABCDEF:0:VER-1:U"
+       ],
+       "contactId": "CNTCT0002",
+       "preferredMarketplace": "FLIPKART"
+      },
+      "expressCoFlow": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 0,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_CHANGE_SHIPPING_ADDRESS"
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "preferredPayOptions": [],
+      "type": "CHECKOUT_PAYMENT_TOKEN_GENERATE"
+     }
+    }
+   },
+   {
+    "method": "GET",
+    "url": "https://pay.flipkart.com/payments?token=PNTESTTOKEN0001",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.payments.flipkart.com/fkpay/api/v3/payments/pay?instrument=COD",
+    "body": {
+     "token": "PNTESTTOKEN0001",
+     "payment_instrument": "COD",
+     "remove_captcha_page": true,
+     "device_information": {
+      "colorDepth": 30,
+      "javaEnabled": false,
+      "javaScriptEnabled": true,
+      "language": "en-IN",
+      "screenHeight": 915,
+      "screenWidth": 412,
+      "timeDifference": -330
+     },
+     "device_capabilities": {
+      "read_sms": false,
+      "phonepe_sdk": false,
+      "juspay_sdk": false,
+      "nda_enabled": false,
+      "upi_enabled": false
+     },
+     "is_diff_shown_to_user": false
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch",
+    "body": {
+     "requestContext": {
+      "type": "ORDER_CONFIRMATION_PAGE",
+      "referenceId": "OD100000000000000001",
+      "pageView": "",
+      "src": "or",
+      "cxTenant": "cs"
+     },
+     "pageType": "ORDER_CONFIRMATION_PAGE",
+     "pageUri": "/cx/order_confirmation",
+     "locationContext": {
+      "pincode": ""
+     },
+     "pageContext": {
+      "pageHashKey": null,
+      "slotContextMap": null,
+      "paginationContextMap": null,
+      "paginatedFetch": false,
+      "pageNumber": 1,
+      "fetchAllPages": false,
+      "networkSpeed": 0,
+      "trackingContext": null,
+      "fetchSeoData": false
+     }
+    }
+   },
+   {
+    "method": "GET",
+    "url": "https://2.rome.api.flipkart.com/api/5/self-serve/orders/?page=1",
+    "body": null
+   }
+  ],
+  "answer": {
+   "kind": "placed",
+   "quantityPlaced": 1,
+   "orderId": "OD100000000000000001",
+   "referenceId": "OD100000000000000001",
+   "confirmed": true,
+   "listedStatus": "Approved",
+   "verifyMs": "<ms>",
+   "amount": "₹12345.00",
+   "paymentFee": "COD_FEE ₹99",
+   "checkoutTotal": 12345,
+   "deliveryDays": 3,
+   "deliveryText": "Delivery by Thu Dec 3",
+   "exitIp": "203.0.113.7",
+   "productName": "Invented Phone 5G (Black, 128 GB)",
+   "details": {
+    "orderStatus": "Approved",
+    "sellerName": "Invented Retail Pvt Ltd",
+    "price": 12000,
+    "mrp": 15000,
+    "slaDays": 3
+   }
+  },
+  "timingSteps": [
+   "session",
+   "cart_view",
+   "cart_add",
+   "checkout_init",
+   "checkout_summary",
+   "address_fix",
+   "checks",
+   "payment_token",
+   "pay_page",
+   "pay_cod",
+   "confirmation",
+   "verify"
+  ],
+  "beforePay": 1,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "info [http] exit IP 203.0.113.7",
+   "info [http] checkout opened on DC 2 · /viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+   "info [http] address book: edited Delhi 110001 into Bengaluru 560001 (contact CNTCT0002)",
+   "info [http] checkout summary · address CNTCT0002 · pin 560001 serviceable=true · total ₹12345 · sla 3 d (Delivery by Thu Dec 3) · gst n/a · checkout CHK0001",
+   "info [http] COD order placed — OD100000000000000001 · ₹12345 · COD_FEE ₹99 · My Orders: Approved after <n> ms · <n> ms end to end"
+  ]
+ },
+ "not serviceable": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 1,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "asgardCheckoutFlow": false,
+      "consentRequired": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_INIT",
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "GET",
+    "url": "https://2.rome.api.flipkart.com/api/1/contacts",
+    "body": null
+   },
+   {
+    "method": "PUT",
+    "url": "https://2.rome.api.flipkart.com/api/3/user/contact",
+    "body": {
+     "name": "Invented Name",
+     "addressLine1": "42 Invented Road",
+     "addressLine2": "Invented Layout",
+     "city": "Bengaluru",
+     "state": "Karnataka",
+     "pincode": "560001",
+     "phone": "9000000002",
+     "locationTypeTag": "HOME",
+     "contactId": "CNTCT0001"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "checkoutUpsertGroupRequest": {
+       "cartItemRefIds": [
+        "LSTMOBTESTPID000001ABCDEF:0:VER-1:U"
+       ],
+       "contactId": "CNTCT0002",
+       "preferredMarketplace": "FLIPKART"
+      },
+      "expressCoFlow": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 0,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_CHANGE_SHIPPING_ADDRESS"
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   }
+  ],
+  "answer": {
+   "kind": "failed",
+   "failure": {
+    "code": "ITEM_NOT_DELIVERABLE",
+    "display": "Item not deliverable to your address",
+    "source": "PLATFORM",
+    "details": "Pincode 560001 is not serviceable for this cart",
+    "failedStep": "product",
+    "stageDisplay": "Adding to cart",
+    "noRetry": true,
+    "name": "CheckoutFailure"
+   }
+  },
+  "timingSteps": [
+   "session",
+   "cart_view",
+   "cart_add",
+   "checkout_init",
+   "checkout_summary",
+   "address_fix"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "info [http] exit IP 203.0.113.7",
+   "info [http] checkout opened on DC 2 · /viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+   "info [http] address book: edited Delhi 110001 into Bengaluru 560001 (contact CNTCT0002)",
+   "info [http] checkout summary · address CNTCT0002 · pin 560001 serviceable=false · total ₹12345 · sla 3 d (Delivery by Thu Dec 3) · gst n/a · checkout CHK0001"
+  ]
+ },
+ "cart page asks for login": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   }
+  ],
+  "answer": {
+   "kind": "fallback",
+   "reason": "cart page asks for login — session challenge"
+  },
+  "timingSteps": [
+   "session"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "info [http] exit IP 203.0.113.7",
+   "warn [http] falling back to the page flow — cart page asks for login — session challenge"
+  ]
+ },
+ "out of stock at add": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 1,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   }
+  ],
+  "answer": {
+   "kind": "failed",
+   "failure": {
+    "code": "ADD_TO_CART_FAILED",
+    "display": "Adding to cart failed",
+    "source": "PLATFORM",
+    "details": "OUT_OF_STOCK: This item is currently out of stock",
+    "failedStep": "product",
+    "stageDisplay": "Adding to cart",
+    "noRetry": false,
+    "name": "CheckoutFailure"
+   }
+  },
+  "timingSteps": [
+   "session",
+   "cart_view"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "info [http] exit IP 203.0.113.7"
+  ]
+ },
+ "address refused (pincode/city)": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 1,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "asgardCheckoutFlow": false,
+      "consentRequired": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_INIT",
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "GET",
+    "url": "https://2.rome.api.flipkart.com/api/1/contacts",
+    "body": null
+   },
+   {
+    "method": "PUT",
+    "url": "https://2.rome.api.flipkart.com/api/3/user/contact",
+    "body": {
+     "name": "Invented Name",
+     "addressLine1": "42 Invented Road",
+     "addressLine2": "Invented Layout",
+     "city": "Bengaluru",
+     "state": "Karnataka",
+     "pincode": "560001",
+     "phone": "9000000002",
+     "locationTypeTag": "HOME",
+     "contactId": "CNTCT0001"
+    }
+   }
+  ],
+  "answer": {
+   "kind": "fallback",
+   "reason": "address edit: rome answered 400: {\"ERROR_CODE\":\"PINCODE_MAPPING_ERROR\",\"ERROR_MESSAGE\":\"PINCODE_MAPPING_ERROR: the pincode does not match the city\"}"
+  },
+  "timingSteps": [
+   "session",
+   "cart_view",
+   "cart_add",
+   "checkout_init",
+   "checkout_summary"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "info [http] exit IP 203.0.113.7",
+   "info [http] checkout opened on DC 2 · /viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+   "warn [http] falling back to the page flow — address edit: rome answered 400: {\"ERROR_CODE\":\"PINCODE_MAPPING_ERROR\",\"ERROR_MESSAGE\":\"PINCODE_MAPPING_ERROR: the pincode does not match the city\"}"
+  ]
+ },
+ "rome 401": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   }
+  ],
+  "answer": {
+   "kind": "fallback",
+   "reason": "viewcart: rome answered 401 — challenge or session issue"
+  },
+  "timingSteps": [
+   "session"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "warn [http] falling back to the page flow — viewcart: rome answered 401 — challenge or session issue"
+  ]
+ },
+ "upto mode capped": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 5,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 2,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "asgardCheckoutFlow": false,
+      "consentRequired": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_INIT",
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "GET",
+    "url": "https://2.rome.api.flipkart.com/api/1/contacts",
+    "body": null
+   },
+   {
+    "method": "PUT",
+    "url": "https://2.rome.api.flipkart.com/api/3/user/contact",
+    "body": {
+     "name": "Invented Name",
+     "addressLine1": "42 Invented Road",
+     "addressLine2": "Invented Layout",
+     "city": "Bengaluru",
+     "state": "Karnataka",
+     "pincode": "560001",
+     "phone": "9000000002",
+     "locationTypeTag": "HOME",
+     "contactId": "CNTCT0001"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "checkoutUpsertGroupRequest": {
+       "cartItemRefIds": [
+        "LSTMOBTESTPID000001ABCDEF:0:VER-1:U"
+       ],
+       "contactId": "CNTCT0002",
+       "preferredMarketplace": "FLIPKART"
+      },
+      "expressCoFlow": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 0,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_CHANGE_SHIPPING_ADDRESS"
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "preferredPayOptions": [],
+      "type": "CHECKOUT_PAYMENT_TOKEN_GENERATE"
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "isPartialPageLoadEnabled": false,
+      "pageSlotsMap": [],
+      "pageFetchRequest": {
+       "pageUri": ""
+      },
+      "type": "CART_REMOVE",
+      "items": [
+       {
+        "productId": "MOBTESTPID000001",
+        "listingId": "LSTMOBTESTPID000001ABCDEF:ACC0001:P:A-0001:U:SPCMS"
+       }
+      ],
+      "marketPlaces": [],
+      "pageUri": "/viewcart?exploreMode=TRUE&marketplace=FLIPKART",
+      "pageNumber": 1,
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   }
+  ],
+  "answer": {
+   "kind": "dry_run",
+   "token": "PNTESTTOKEN0001",
+   "checkoutTotal": 12345,
+   "deliveryDays": 3,
+   "deliveryText": "Delivery by Thu Dec 3",
+   "addressId": "CNTCT0002",
+   "exitIp": "203.0.113.7",
+   "productName": "Invented Phone 5G (Black, 128 GB)",
+   "cartCleaned": true
+  },
+  "timingSteps": [
+   "session",
+   "cart_view",
+   "cart_add",
+   "checkout_init",
+   "checkout_summary",
+   "address_fix",
+   "checks",
+   "payment_token",
+   "cart_cleanup"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 5 · pin 560001",
+   "info [http] exit IP 203.0.113.7",
+   "warn [http] cart add refused 5 unit(s) (You can buy only up to 2 units) — Upto mode, adding 2",
+   "info [http] checkout opened on DC 2 · /viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+   "info [http] address book: edited Delhi 110001 into Bengaluru 560001 (contact CNTCT0002)",
+   "info [http] checkout summary · address CNTCT0002 · pin 560001 serviceable=true · total ₹12345 · sla 3 d (Delivery by Thu Dec 3) · gst n/a · checkout CHK0001",
+   "info [http] DRY RUN — payment token obtained in <n> ms; nothing bought; cart cleaned"
+  ]
+ },
+ "cart amount limit": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 1,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "asgardCheckoutFlow": false,
+      "consentRequired": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_INIT",
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "GET",
+    "url": "https://2.rome.api.flipkart.com/api/1/contacts",
+    "body": null
+   },
+   {
+    "method": "PUT",
+    "url": "https://2.rome.api.flipkart.com/api/3/user/contact",
+    "body": {
+     "name": "Invented Name",
+     "addressLine1": "42 Invented Road",
+     "addressLine2": "Invented Layout",
+     "city": "Bengaluru",
+     "state": "Karnataka",
+     "pincode": "560001",
+     "phone": "9000000002",
+     "locationTypeTag": "HOME",
+     "contactId": "CNTCT0001"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "checkoutUpsertGroupRequest": {
+       "cartItemRefIds": [
+        "LSTMOBTESTPID000001ABCDEF:0:VER-1:U"
+       ],
+       "contactId": "CNTCT0002",
+       "preferredMarketplace": "FLIPKART"
+      },
+      "expressCoFlow": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 0,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_CHANGE_SHIPPING_ADDRESS"
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   }
+  ],
+  "answer": {
+   "kind": "failed",
+   "failure": {
+    "code": "CART_AMOUNT_LIMIT",
+    "display": "Cart amount over limit",
+    "source": "PLATFORM",
+    "details": "Cart total ₹99999 is above the limit ₹50000",
+    "failedStep": "product",
+    "stageDisplay": "Adding to cart",
+    "noRetry": false,
+    "name": "CheckoutFailure"
+   }
+  },
+  "timingSteps": [
+   "session",
+   "cart_view",
+   "cart_add",
+   "checkout_init",
+   "checkout_summary",
+   "address_fix"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "info [http] exit IP 203.0.113.7",
+   "info [http] checkout opened on DC 2 · /viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+   "info [http] address book: edited Delhi 110001 into Bengaluru 560001 (contact CNTCT0002)",
+   "info [http] checkout summary · address CNTCT0002 · pin 560001 serviceable=true · total ₹99999 · sla 3 d (Delivery by Thu Dec 3) · gst n/a · checkout CHK0001"
+  ]
+ },
+ "SLA exceeded": {
+  "calls": [
+   {
+    "method": "GET",
+    "url": "https://api.ipify.org?format=json",
+    "body": null
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcart?exploreMode=TRUE&preference=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/5/cart",
+    "body": {
+     "cartContext": {
+      "LSTMOBTESTPID000001ABCDEF": {
+       "productId": "MOBTESTPID000001",
+       "quantity": 1,
+       "cashifyDiscountApplied": false,
+       "vulcanDiscountApplied": false,
+       "payWithEMISelected": false,
+       "selectedActions": []
+      }
+     },
+     "pageType": "ProductPage"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "asgardCheckoutFlow": false,
+      "consentRequired": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 1,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_INIT",
+      "userContext": {}
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   },
+   {
+    "method": "GET",
+    "url": "https://2.rome.api.flipkart.com/api/1/contacts",
+    "body": null
+   },
+   {
+    "method": "PUT",
+    "url": "https://2.rome.api.flipkart.com/api/3/user/contact",
+    "body": {
+     "name": "Invented Name",
+     "addressLine1": "42 Invented Road",
+     "addressLine2": "Invented Layout",
+     "city": "Bengaluru",
+     "state": "Karnataka",
+     "pincode": "560001",
+     "phone": "9000000002",
+     "locationTypeTag": "HOME",
+     "contactId": "CNTCT0001"
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/1/action/view",
+    "body": {
+     "actionRequestContext": {
+      "actionContext": {},
+      "checkoutUpsertGroupRequest": {
+       "cartItemRefIds": [
+        "LSTMOBTESTPID000001ABCDEF:0:VER-1:U"
+       ],
+       "contactId": "CNTCT0002",
+       "preferredMarketplace": "FLIPKART"
+      },
+      "expressCoFlow": false,
+      "isPartialPageLoadEnabled": false,
+      "pageNumber": 0,
+      "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+      "type": "CHECKOUT_CHANGE_SHIPPING_ADDRESS"
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "url": "https://2.rome.api.flipkart.com/api/4/page/fetch?cacheFirst=false",
+    "body": {
+     "pageUri": "/viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+     "pageContext": {
+      "trackingContext": {
+       "context": {
+        "eVar61": ""
+       }
+      },
+      "networkSpeed": 10000
+     },
+     "locationContext": {
+      "pincode": 560001,
+      "changed": false
+     }
+    }
+   }
+  ],
+  "answer": {
+   "kind": "failed",
+   "failure": {
+    "code": "SLA_EXCEEDED",
+    "display": "Delivery SLA exceeded",
+    "source": "PLATFORM",
+    "details": "Promised delivery 9 day(s) (Delivery by Thu Dec 3) is above the limit of 5",
+    "failedStep": "product",
+    "stageDisplay": "Adding to cart",
+    "noRetry": false,
+    "name": "CheckoutFailure"
+   }
+  },
+  "timingSteps": [
+   "session",
+   "cart_view",
+   "cart_add",
+   "checkout_init",
+   "checkout_summary",
+   "address_fix"
+  ],
+  "beforePay": 0,
+  "disposed": 1,
+  "contexts": 1,
+  "logs": [
+   "info [http] engine start · direct · pid MOBTESTPID000001 lid LSTMOBTESTPID000001ABCDEF · qty 1 · pin 560001",
+   "info [http] exit IP 203.0.113.7",
+   "info [http] checkout opened on DC 2 · /viewcheckout?view=FLIPKART&marketplace=FLIPKART",
+   "info [http] address book: edited Delhi 110001 into Bengaluru 560001 (contact CNTCT0002)",
+   "info [http] checkout summary · address CNTCT0002 · pin 560001 serviceable=true · total ₹12345 · sla 9 d (Delivery by Thu Dec 3) · gst n/a · checkout CHK0001"
+  ]
+ }
+}

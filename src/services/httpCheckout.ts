@@ -54,6 +54,15 @@ const FKUA = `${UA} FKUA/msite/0.0.3/msite/Mobile`;
 const CALL_TIMEOUT_MS = 25_000;
 const ECHO_URL = process.env.PROXY_ECHO_URL || "https://api.ipify.org?format=json";
 
+/**
+ * How the engine opens its HTTP sessions. Always Playwright's request context;
+ * the tests swap `newContext` for a fake Flipkart (test/helpers/fakeFlipkart.ts)
+ * so no call ever leaves the machine.
+ */
+export const httpEngineDeps: { newContext: (options: Parameters<typeof playwrightRequest.newContext>[0]) => Promise<APIRequestContext> } = {
+  newContext: (options) => playwrightRequest.newContext(options),
+};
+
 export interface HttpProxy {
   server: string;
   username?: string;
@@ -181,7 +190,7 @@ export function parseProductIds(productUrl: string): { pid: string; lid: string 
 
 /** pid + lid from the product page's `window.__INITIAL_STATE__` (plain GET, no cookies). */
 export async function resolveProductIds(productUrl: string, proxy?: HttpProxy | null): Promise<{ pid: string; lid: string } | null> {
-  const ctx = await playwrightRequest.newContext({ ...(proxy ? { proxy } : {}), extraHTTPHeaders: { "user-agent": UA, accept: "text/html,*/*" }, timeout: 20_000 });
+  const ctx = await httpEngineDeps.newContext({ ...(proxy ? { proxy } : {}), extraHTTPHeaders: { "user-agent": UA, accept: "text/html,*/*" }, timeout: 20_000 });
   try {
     const res = await ctx.get(productUrl);
     if (res.status() !== 200) return null;
@@ -197,7 +206,7 @@ export async function resolveProductIds(productUrl: string, proxy?: HttpProxy | 
 async function newSession(cookies: unknown[], proxy?: HttpProxy | null): Promise<APIRequestContext> {
   const mapped = mapPlaywrightCookies(cookies);
   if (!mapped.length) throw new CheckoutFailure("SESSION_EXPIRED", "Saved Flipkart session has no usable cookies");
-  return playwrightRequest.newContext({
+  return httpEngineDeps.newContext({
     ...(proxy ? { proxy } : {}),
     storageState: { cookies: mapped.map((c) => ({ ...c, expires: c.expires ?? -1 })), origins: [] },
     extraHTTPHeaders: {

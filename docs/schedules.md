@@ -10,6 +10,11 @@ clock: one machine runs a time, and another takes over when that machine is away
 | `update_active` | Update all active units | 00:15 · 06:15 · 12:15 · 18:15 | the worker (`update` role) | 3 h |
 | `update_ofd` | Out-for-delivery recheck | every 2 h at :45 (00:45, 02:45, …) | the worker (`update` role) | 1 h |
 | `invoice_sweep` | Invoice sweep | every 3 h at :35 (00:35, 03:35, …) | the worker (`invoice` role) | 1 h 30 |
+| `pincode_check` | (Price Scraper → Pincode check) | nightly at `nightlyAt`, or every hour at :00 — from `pincode_check_settings` | the worker (`pincode` role) | 1 h nightly, 15 min hourly |
+
+The pincode check is on the same clock and lease, but its switch and times are the dashboard's `pincode_check_settings`,
+its clock is created by the worker, not by the seed below, and `PINCODE_CHECK_SCHEDULE=0` keeps a machine out. See
+`docs/pincode-price-check.md`.
 
 Before this, each machine had its own clocks: BullMQ schedulers in its own Redis for the three sweeps and a cron
 timer in its own API for the fetch. They drifted (a sweep ran 92 minutes after the last one when Redis came back

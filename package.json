@@ -51,7 +51,9 @@
     "test:schedule-lease": "tsx src/scripts/scheduleLeaseCheck.ts",
     "test:schedule-sweep": "tsx src/scripts/scheduleSweepCheck.ts",
     "test:fetch-schedule": "tsx src/scripts/fetchScheduleCheck.ts",
-    "schedules:seed": "tsx src/scripts/scheduleSeed.ts"
+    "schedules:seed": "tsx src/scripts/scheduleSeed.ts",
+    "test:pincode-check": "tsx src/scripts/pincodeCheckCheck.ts",
+    "test:pincode-unit": "tsx --test test/httpCheckoutGolden.test.ts test/payPageParser.test.ts test/httpProbe.test.ts test/pincodeCannotPay.test.ts test/pincodeCheckPlanner.test.ts test/pincodeCheckRuns.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-cloudwatch": "^3.1156.0",

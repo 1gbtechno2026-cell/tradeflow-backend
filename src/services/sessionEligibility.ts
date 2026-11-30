@@ -48,7 +48,7 @@ import { SessionDemotion } from "../models/SessionDemotion.js";
  */
 
 /** The flows that report — a demotion records demotedBy "trade-flow:<flow>". "test" is the check scripts'. */
-export type SessionFlow = "update" | "fetch" | "checkout" | "cancel" | "reschedule" | "coupon" | "invoice" | "remediation" | "test";
+export type SessionFlow = "update" | "fetch" | "checkout" | "cancel" | "reschedule" | "coupon" | "invoice" | "remediation" | "pincode_check" | "test";
 
 /** The default sentence of a SessionDeadError — read as "not logged in" by the task log (requestCommon.ts classifyMessage). */
 export const SESSION_DEAD_MESSAGE = "Flipkart session expired — Flipkart sent this ID to the login page twice; re-login this ID";

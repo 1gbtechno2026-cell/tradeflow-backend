@@ -5,6 +5,7 @@ import { connectDb, dbState } from "./db.js";
 import { jobsRouter } from "./routes/jobs.js";
 import { testRouter } from "./routes/test.js";
 import { orderFetchRouter } from "./routes/orderFetch.js";
+import { pincodeCheckRouter } from "./routes/pincodeCheck.js";
 import { startFetchScheduleClock } from "./services/orderFetchSchedule.js";
 import { seedSchedulesAtStart } from "./services/scheduleSettings.js";
 import { seedInvoiceSettingsAtStart } from "./services/invoiceSettings.js";
@@ -78,6 +79,8 @@ async function main() {
 
   app.use("/api/jobs", jobsRouter);
   app.use("/api/orders", orderFetchRouter);
+  // The pincode price check (Price Scraper → Pincode check): Run now, stop, read a run. The worker runs it.
+  app.use("/api/pincode-check", pincodeCheckRouter());
   // Only when explicitly enabled: these drive real Flipkart pages with a real
   // logged-in account, so they must not be reachable by default.
   if (config.enableTestRoutes) {

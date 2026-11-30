@@ -1,6 +1,11 @@
 import { connectDb } from "./db.js";
 import { config } from "./config.js";
-import { CANCEL_QUEUE, COUPON_QUEUE, createCancelWorker, createCheckoutWorker, createCouponWorker, createInvoiceBatchWorker, createInvoiceWorker, createRescheduleWorker, createSyncWorker, createUpdateWorker, getSyncQueue, HTTP_QUEUE, INVOICE_BATCH_QUEUE, INVOICE_QUEUE, LEGACY_QUEUE, queueNameFor, RESCHEDULE_QUEUE, SYNC_QUEUE, UPDATE_QUEUE } from "./queue.js";
+import { Types } from "mongoose";
+import { CANCEL_QUEUE, COUPON_QUEUE, createCancelWorker, createCheckoutWorker, createCouponWorker, createInvoiceBatchWorker, createInvoiceWorker, createPriceProbeWorker, createRescheduleWorker, createSyncWorker, createUpdateWorker, getPriceProbeQueue, getSyncQueue, HTTP_QUEUE, INVOICE_BATCH_QUEUE, INVOICE_QUEUE, LEGACY_QUEUE, PRICE_PROBE_QUEUE, queueNameFor, RESCHEDULE_QUEUE, SYNC_QUEUE, UPDATE_QUEUE } from "./queue.js";
+import { assertProbeJob, realDeps, runAccountJob, startCoordinator } from "./services/pincodeCheckExecutor.js";
+import { ensurePincodeCheckIndexes, readSettings } from "./services/pincodeCheckRuns.js";
+import { pincodeCheckRunner, pincodeExternal, seedPincodeCheckClock } from "./services/pincodeCheckSchedule.js";
+import type { ScheduleName } from "./models/ScheduleLease.js";
 import { isJobClass, JOB_CLASSES, type JobClass } from "./services/jobClass.js";
 import { runCheckoutJob } from "./services/checkoutRunner.js";
 import { claimProxyForWorker } from "./services/proxyPool.js";
@@ -25,8 +30,10 @@ import { describeError, isTransientError, throttledWarn } from "./lib/resilience
  * deployment (AWS: the checkout workers run checkout,cancel; one small
  * tradeflow-sync service runs sync — no Chrome, HTTP only):
  *
- *   WORKER_ROLES=checkout,cancel,sync,update,reschedule,invoice,invoice-batch,coupon
+ *   WORKER_ROLES=checkout,cancel,sync,update,reschedule,invoice,invoice-batch,coupon,pincode
  *                                               default: all of them (local dev)
+ *   (pincode = the pincode price check: its price_probe queue, its coordinator and its
+ *    pincode_check schedule; PINCODE_CHECK_SCHEDULE=0 = this machine never runs the schedule)
  *   INVOICE_BATCH_CONCURRENCY=12                "Download Order Invoices" batches: accounts at once
  *   COUPON_CONCURRENCY=4                        "Apply Company Coupons": accounts at once
  *   SYNC_CONCURRENCY=4                          order syncs at once (default 4)
@@ -69,11 +76,11 @@ function classesFromEnv(): JobClass[] {
   return picked.length ? picked : [...JOB_CLASSES];
 }
 
-type Role = "checkout" | "cancel" | "sync" | "update" | "reschedule" | "invoice" | "invoice-batch" | "coupon";
+type Role = "checkout" | "cancel" | "sync" | "update" | "reschedule" | "invoice" | "invoice-batch" | "coupon" | "pincode";
 
 function rolesFromEnv(): Set<Role> {
   const raw = String(process.env.WORKER_ROLES || "").trim();
-  const all: Role[] = ["checkout", "cancel", "sync", "update", "reschedule", "invoice", "invoice-batch", "coupon"];
+  const all: Role[] = ["checkout", "cancel", "sync", "update", "reschedule", "invoice", "invoice-batch", "coupon", "pincode"];
   if (!raw) return new Set(all);
   const picked = raw.split(",").map((s) => s.trim()).filter((r): r is Role => (all as string[]).includes(r));
   return new Set(picked.length ? picked : all);
@@ -317,6 +324,42 @@ async function main() {
     names.push([COUPON_QUEUE, COUPON_CONCURRENCY]);
   }
 
+  // The pincode price check (services/pincodeCheckExecutor.ts): one job per account of a run on its own queue, accounts
+  // in parallel up to the run's `parallel`; the coordinator drives this machine's open runs (queued → running, paused
+  // while an order batch runs here). It never pays: see services/httpProbe.ts.
+  if (roles.has("pincode") && config.userId) {
+    try {
+      await ensurePincodeCheckIndexes();
+      const settings = await readSettings(new Types.ObjectId(config.userId)).catch(() => null);
+      const parallel = settings?.parallel || 12;
+      const queue = getPriceProbeQueue();
+      let probeWorker: ReturnType<typeof createPriceProbeWorker> | null = null;
+      const deps = realDeps({
+        enqueue: async (runId, idxs) => {
+          if (idxs.length) await queue.addBulk(idxs.map((idx) => ({ name: "account", data: { runId, idx }, opts: { jobId: `pc-${runId}-${idx}` } })));
+        },
+        setConcurrency: (n) => {
+          if (probeWorker && probeWorker.concurrency !== n) {
+            console.log(`[worker] ${PRICE_PROBE_QUEUE} accounts at once ${probeWorker.concurrency} → ${n}`);
+            probeWorker.concurrency = n;
+          }
+        },
+      });
+      probeWorker = createPriceProbeWorker(parallel, async (job) => {
+        const data = assertProbeJob(job.data);
+        await runAccountJob(data.runId, data.idx, deps);
+      });
+      probeWorker.on("failed", (job, err) => {
+        if (err.name !== "DelayedError") console.error(`[worker] FAILED ${PRICE_PROBE_QUEUE} job=${job?.id}:`, err.message);
+      });
+      probeWorker.on("error", (err) => console.error(`[worker] Redis/worker error (${PRICE_PROBE_QUEUE}):`, err.message));
+      startCoordinator(config.userId, deps);
+      names.push([PRICE_PROBE_QUEUE, parallel]);
+    } catch (err) {
+      console.warn(`[worker] the pincode check could not start — no pincode check runs from this worker: ${err instanceof Error ? err.message.split("\n")[0] : err}`);
+    }
+  }
+
   if (!names.length) {
     console.error("[worker] WORKER_ROLES selected nothing to run");
     process.exit(2);
@@ -327,7 +370,8 @@ async function main() {
   // machine — and RUNS a fixed time only for the schedules this machine's .env lets it (eligibleHere), when the
   // switch in Settings is on and no other machine has the time. The first time it serves a clock it starts with the
   // next fixed time: nothing sweeps because a worker was restarted.
-  const serves = servedBy("worker", roles);
+  const serves: ScheduleName[] = [...servedBy("worker", roles), ...(roles.has("pincode") ? (["pincode_check"] as const) : [])];
+  if (roles.has("pincode") && config.userId) await seedPincodeCheckClock(config.userId).catch((err) => console.warn(`[schedules] could not write the pincode check's clock: ${err instanceof Error ? err.message.split("\n")[0] : err}`));
   if (serves.length && config.userId) {
     try {
       scheduleClock = startScheduleClock({
@@ -335,8 +379,12 @@ async function main() {
         userId: config.userId,
         serves,
         names: serves.filter((n) => eligibleHere(n)),
-        runners: { update_active: updateSweepRunner("active"), update_ofd: updateSweepRunner("ofd"), invoice_sweep: invoiceSweepRunner() },
-        seed: () => seedSchedules(config.userId),
+        runners: { update_active: updateSweepRunner("active"), update_ofd: updateSweepRunner("ofd"), invoice_sweep: invoiceSweepRunner(), pincode_check: pincodeCheckRunner(config.userId) },
+        external: { pincode_check: pincodeExternal(config.userId) },
+        seed: async () => {
+          await seedSchedules(config.userId);
+          if (roles.has("pincode")) await seedPincodeCheckClock(config.userId);
+        },
       });
     } catch (err) {
       console.warn(`[worker] the schedule clock could not start — no sweep runs from this worker: ${err instanceof Error ? err.message.split("\n")[0] : err}`);

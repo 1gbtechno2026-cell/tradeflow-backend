@@ -17,11 +17,21 @@ import mongoose, { Schema, type Types } from "mongoose";
  *   invoice_sweep  the invoice sweep, every 3 h         (served by the worker)
  */
 export const SCHEDULE_NAMES = ["fetch", "update_active", "update_ofd", "invoice_sweep"] as const;
-export type ScheduleName = (typeof SCHEDULE_NAMES)[number];
+/** The four schedules switched in Settings → Scheduled fetch (order_sync_settings.schedules.<name>). */
+export type SettingsScheduleName = (typeof SCHEDULE_NAMES)[number];
+/**
+ * Schedules on the same clock and lease whose switch and times live elsewhere:
+ *   pincode_check  the nightly / hourly pincode price check (served by the worker's `pincode` role);
+ *                  switched and timed by the dashboard's pincode_check_settings (enabled, mode, nightlyAt)
+ * Their clock is created by their own module, not by the seed, and an overview lists one only once it exists.
+ */
+export const EXTRA_SCHEDULE_NAMES = ["pincode_check"] as const;
+export const ALL_SCHEDULE_NAMES = [...SCHEDULE_NAMES, ...EXTRA_SCHEDULE_NAMES] as const;
+export type ScheduleName = (typeof ALL_SCHEDULE_NAMES)[number];
 
 /** The kind of process that runs a schedule's work: the fetch lives in the API, the sweeps on the worker's queues. */
 export type ScheduleRole = "api" | "worker";
-export const SCHEDULE_ROLE: Record<ScheduleName, ScheduleRole> = { fetch: "api", update_active: "worker", update_ofd: "worker", invoice_sweep: "worker" };
+export const SCHEDULE_ROLE: Record<ScheduleName, ScheduleRole> = { fetch: "api", update_active: "worker", update_ofd: "worker", invoice_sweep: "worker", pincode_check: "worker" };
 
 /** The four schedules as Settings → Scheduled fetch names them. */
 export const SCHEDULE_LABELS: Record<ScheduleName, string> = {
@@ -29,10 +39,11 @@ export const SCHEDULE_LABELS: Record<ScheduleName, string> = {
   update_active: "Update all active units",
   update_ofd: "Out-for-delivery recheck",
   invoice_sweep: "Invoice sweep",
+  pincode_check: "Pincode price check",
 };
 
 export function isScheduleName(value: unknown): value is ScheduleName {
-  return typeof value === "string" && (SCHEDULE_NAMES as readonly string[]).includes(value);
+  return typeof value === "string" && (ALL_SCHEDULE_NAMES as readonly string[]).includes(value);
 }
 
 /**
@@ -50,7 +61,7 @@ export type TickOutcome = (typeof TICK_OUTCOMES)[number];
 
 /** The document a run lives in: an update request, or a ledger run (order_job_runs) for the fetch and the invoice sweep. */
 export interface IScheduleRunRef {
-  kind: "fetch" | "update" | "invoices";
+  kind: "fetch" | "update" | "invoices" | "pincode_check";
   id: string;
 }
 
@@ -133,7 +144,7 @@ export interface IScheduleLease {
 
 export const TICKS_KEPT = 50;
 
-const RunRefSchema = new Schema<IScheduleRunRef>({ kind: { type: String, enum: ["fetch", "update", "invoices"], required: true }, id: { type: String, required: true } }, { _id: false });
+const RunRefSchema = new Schema<IScheduleRunRef>({ kind: { type: String, enum: ["fetch", "update", "invoices", "pincode_check"], required: true }, id: { type: String, required: true } }, { _id: false });
 
 const TickSchema = new Schema<IScheduleTick>(
   {
@@ -180,7 +191,7 @@ const RanBySchema = new Schema<NonNullable<IScheduleLease["ranBy"]>>({ systemId:
 const ScheduleLeaseSchema = new Schema<IScheduleLease>(
   {
     userId: { type: Schema.Types.ObjectId, required: true },
-    name: { type: String, enum: SCHEDULE_NAMES, required: true },
+    name: { type: String, enum: ALL_SCHEDULE_NAMES, required: true },
     clock: { type: ClockSchema, required: true },
     nextAt: { type: Date, required: true },
     lastSlotAt: { type: Date, default: null },

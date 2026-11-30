@@ -2,7 +2,9 @@ import { Types } from "mongoose";
 import { config } from "../config.js";
 import type { IScheduleSwitch } from "../models/OrderSyncSettings.js";
 import type { IScheduleHost } from "../models/ScheduleHost.js";
+import { PincodeCheckSettings } from "../models/PincodeCheck.js";
 import {
+  EXTRA_SCHEDULE_NAMES,
   isScheduleName,
   SCHEDULE_LABELS,
   SCHEDULE_NAMES,
@@ -13,6 +15,7 @@ import {
   type IScheduleTick,
   type ScheduleName,
   type ScheduleRole,
+  type SettingsScheduleName,
 } from "../models/ScheduleLease.js";
 import { getInvoiceQueue, getUpdateQueue } from "../queue.js";
 import { RequestInputError } from "./requestCommon.js";
@@ -53,7 +56,7 @@ const OFF_WORDS = new Set(["0", "off", "false", "no"]);
 const word = (value: string | undefined) => String(value ?? "").trim().toLowerCase();
 
 /** The .env key that decides whether a machine may run a schedule. */
-export const ELIGIBILITY_ENV: Record<ScheduleName, string> = { fetch: "FETCH_SCHEDULE", update_active: "UPDATE_SCHEDULE", update_ofd: "UPDATE_SCHEDULE", invoice_sweep: "INVOICE_SCHEDULE" };
+export const ELIGIBILITY_ENV: Record<ScheduleName, string> = { fetch: "FETCH_SCHEDULE", update_active: "UPDATE_SCHEDULE", update_ofd: "UPDATE_SCHEDULE", invoice_sweep: "INVOICE_SCHEDULE", pincode_check: "PINCODE_CHECK_SCHEDULE" };
 
 /** May this machine run the schedule? A hard off for this machine only; the switch in Settings decides whether it runs at all. */
 export function eligibleHere(name: ScheduleName, env: Env = process.env): boolean {
@@ -87,7 +90,7 @@ function periodMinutes(raw: string | undefined, defaultMin: number, floorMin: nu
  * The four clocks a first seed writes, from this machine's .env. Throws on a
  * CRON_TIMEZONE the slot maths does not know.
  */
-export function seedClocks(env: Env = process.env, systemId: string = config.systemId): { clocks: Record<ScheduleName, IScheduleClock>; notes: string[] } {
+export function seedClocks(env: Env = process.env, systemId: string = config.systemId): { clocks: Record<SettingsScheduleName, IScheduleClock>; notes: string[] } {
   const notes: string[] = [];
   const rawTz = String(env.CRON_TIMEZONE || "Asia/Kolkata").trim();
   const tz = TZ_ALIASES[rawTz.toLowerCase()];
@@ -274,10 +277,18 @@ function switchView(sw: IScheduleSwitch | null | undefined): ScheduleSwitchView 
   return { on: sw.on, source: changedBy.startsWith("seed:") ? "seed" : "ui", changedBy, changedAt: sw.changedAt || null };
 }
 
-/** The four switches of a workspace: one read. */
+/** The switches of a workspace: the four of Settings in one read; the pincode check's is its settings' `enabled` (the dashboard's Price Scraper). */
 export async function resolveScheduleSwitches(userId: string, deps: ScheduleDeps = scheduleDefaults): Promise<Record<ScheduleName, ScheduleSwitchView>> {
-  const row = Types.ObjectId.isValid(userId) ? await deps.Settings.findOne({ userId }).select("schedules").lean() : null;
-  return Object.fromEntries(SCHEDULE_NAMES.map((n) => [n, switchView(row?.schedules?.[n])])) as Record<ScheduleName, ScheduleSwitchView>;
+  const valid = Types.ObjectId.isValid(userId);
+  const [row, pincode] = await Promise.all([valid ? deps.Settings.findOne({ userId }).select("schedules").lean() : null, valid ? PincodeCheckSettings.findOne({ userId: new Types.ObjectId(userId) }).select("enabled changedBy changedAt").lean().catch(() => null) : null]);
+  const out = Object.fromEntries(SCHEDULE_NAMES.map((n) => [n, switchView(row?.schedules?.[n])])) as Record<ScheduleName, ScheduleSwitchView>;
+  out.pincode_check = pincode ? { on: pincode.enabled === true, source: "ui", changedBy: String(pincode.changedBy || ""), changedAt: pincode.changedAt || null } : { on: false, source: "unset", changedBy: "", changedAt: null };
+  return out;
+}
+
+/** Switched elsewhere: the pincode check is switched in Price Scraper → Pincode check (pincode_check_settings.enabled). */
+function refuseExternalSwitch(n: ScheduleName): void {
+  if ((EXTRA_SCHEDULE_NAMES as readonly string[]).includes(n)) throw new RequestInputError(`The ${SCHEDULE_LABELS[n].toLowerCase()} is switched on and off in Price Scraper → Pincode check, not here`, 400, "switched_elsewhere");
 }
 
 function scheduleName(name: unknown): ScheduleName {
@@ -289,6 +300,7 @@ function scheduleName(name: unknown): ScheduleName {
 export async function setScheduleSwitch(userId: string, name: unknown, on: unknown, by: string, deps: ScheduleDeps = scheduleDefaults): Promise<ScheduleSwitchView> {
   const n = scheduleName(name);
   if (typeof on !== "boolean") throw new RequestInputError("on must be true or false", 400, "invalid_request");
+  refuseExternalSwitch(n);
   const id = uid(userId);
   const sw: IScheduleSwitch = { on, changedBy: String(by || "").trim(), changedAt: deps.now() };
   await deps.Settings.updateOne({ userId: id }, { $set: { [`schedules.${n}`]: sw }, $setOnInsert: { userId: id } }, { upsert: true });
@@ -543,7 +555,9 @@ export async function scheduleOverview(userId: string, deps: ScheduleDeps = sche
   const now = deps.now();
   const machines = hosts.map((h) => machineView(h, now));
   const tz = leases[0]?.clock.tz || "Asia/Kolkata";
-  const schedules = SCHEDULE_NAMES.map((name): ScheduleView => {
+  // The pincode check is listed once its clock exists (its worker creates it).
+  const listed: ScheduleName[] = [...SCHEDULE_NAMES, ...EXTRA_SCHEDULE_NAMES.filter((n) => leases.some((l) => l.name === n))];
+  const schedules = listed.map((name): ScheduleView => {
     const lease = leases.find((l) => l.name === name);
     const st = statusOf(name, switches[name], lease, now);
     const zone = lease?.clock.tz || tz;
@@ -600,6 +614,7 @@ export async function changeSchedule(userId: string, name: unknown, body: { on?:
   const prefer = body?.preferSystemId;
   if (on === undefined && prefer === undefined) throw new RequestInputError("Nothing to save: send on and/or preferSystemId", 400, "invalid_request");
   if (on !== undefined && typeof on !== "boolean") throw new RequestInputError("on must be true or false", 400, "invalid_request");
+  if (on !== undefined) refuseExternalSwitch(n);
   if (prefer !== undefined && (typeof prefer !== "string" || prefer.length > 100 || /\s/.test(prefer.trim()))) throw new RequestInputError("preferSystemId must be a machine's system id (or empty for no preference)", 400, "invalid_request");
   const by = String(body?.by || "").trim();
   // The preference first: it is the one that can still refuse (no clock yet), and then nothing has been written.

@@ -6,6 +6,7 @@ import { describeError, isTransientError, throttledWarn } from "../lib/resilienc
 import { OrderJobRun, type IOrderJobRun } from "../models/OrderJobRun.js";
 import { OrderSyncSettings, type IOrderSyncSettings } from "../models/OrderSyncSettings.js";
 import { OrderUpdateRequest, type IOrderUpdateRequest } from "../models/OrderUpdateRequest.js";
+import { PincodeCheckRun, type IPincodeCheckRun } from "../models/PincodeCheck.js";
 import { ScheduleHost, type IScheduleHost } from "../models/ScheduleHost.js";
 import {
   SCHEDULE_LABELS,
@@ -20,6 +21,7 @@ import {
   type IScheduleTick,
   type ScheduleName,
   type ScheduleRole,
+  type SettingsScheduleName,
   type TickOutcome,
 } from "../models/ScheduleLease.js";
 
@@ -98,7 +100,12 @@ export function pollDelayMs(random: number = Math.random()): number {
 }
 
 /** How many times one fixed time may be started: the nightly fetch twice, the sweeps once (their next time comes soon enough). */
-export const MAX_STARTS: Record<ScheduleName, number> = { fetch: 2, update_active: 1, update_ofd: 1, invoice_sweep: 1 };
+export const MAX_STARTS: Record<SettingsScheduleName, number> = { fetch: 2, update_active: 1, update_ofd: 1, invoice_sweep: 1 };
+
+/** MAX_STARTS for any schedule: one start for those not in it (the pincode check). */
+export function maxStarts(name: ScheduleName): number {
+  return MAX_STARTS[name as SettingsScheduleName] ?? 1;
+}
 
 // ── slot maths ──────────────────────────────────────────────────────────────
 
@@ -209,6 +216,8 @@ export interface ScheduleDeps {
   /** Where a lease's run lives: an update request, or a ledger run (fetch, invoice sweep). */
   Updates: Model<IOrderUpdateRequest>;
   Runs: Model<IOrderJobRun>;
+  /** Where a pincode check's run lives (pincode_check_runs). Optional: the default model when not given. */
+  PincodeRuns?: Model<IPincodeCheckRun>;
   now: () => Date;
 }
 
@@ -218,6 +227,7 @@ export const scheduleDefaults: ScheduleDeps = {
   Settings: OrderSyncSettings,
   Updates: OrderUpdateRequest,
   Runs: OrderJobRun,
+  PincodeRuns: PincodeCheckRun,
   now: () => new Date(),
 };
 
@@ -294,6 +304,7 @@ export const SCHEDULE_NOUNS: Record<ScheduleName, string> = {
   update_active: "the update of all active units",
   update_ofd: "the out-for-delivery recheck",
   invoice_sweep: "the invoice sweep",
+  pincode_check: "the pincode price check",
 };
 
 /**
@@ -484,6 +495,16 @@ export async function runRefState(ref: IScheduleRunRef, deps: ScheduleDeps = sch
     if (row.status === "cancelled") return { open: false, outcome: "finished", reason: "the request was stopped" };
     return quiet(row.updatedAt) ? stale : { open: true };
   }
+  if (ref.kind === "pincode_check") {
+    const row = await (deps.PincodeRuns || PincodeCheckRun).findById(ref.id).select("status stopReason error updatedAt heartbeatAt").lean();
+    if (!row) return { open: false, outcome: "failed", reason: "its pincode check run could not be found" };
+    if (row.status === "finished") return { open: false, outcome: "finished", reason: row.stopReason || "" };
+    if (row.status === "stopped") return { open: false, outcome: "finished", reason: row.stopReason ? `stopped — ${row.stopReason}` : "stopped" };
+    if (row.status === "failed") return { open: false, outcome: "failed", reason: row.error || row.stopReason || "" };
+    // Queued or paused behind an order batch is not quiet: the worker's coordinator writes heartbeatAt every look.
+    const last = [row.updatedAt, row.heartbeatAt].filter(Boolean).map((d) => new Date(d as Date).getTime());
+    return quiet(last.length ? new Date(Math.max(...last)) : null) ? stale : { open: true };
+  }
   const run = await deps.Runs.findById(ref.id).select("status message updatedAt").lean();
   if (!run) return { open: false, outcome: "failed", reason: "its run could not be found" };
   const message = String(run.message || "").split("\n")[0];
@@ -536,6 +557,18 @@ export interface ScheduleClockOptions {
   log?: (line: string) => void;
   /** How long a poll waits for a runner to answer before it moves on (default 60 s). */
   startWaitMs?: number;
+  /**
+   * Schedules whose switch and times are kept elsewhere than order_sync_settings (the pincode check: the dashboard's
+   * pincode_check_settings). Read at every look: `on` is the switch (null = nothing configured = off), and when
+   * `clock` differs from the lease's clock, the lease takes it and `nextAt` moves to its next time.
+   */
+  external?: Partial<Record<ScheduleName, () => Promise<ExternalSchedule | null>>>;
+}
+
+/** What an external schedule says at a look. */
+export interface ExternalSchedule {
+  on: boolean;
+  clock: Pick<IScheduleClock, "kind" | "at" | "everyMin" | "phaseMin" | "lateMin">;
 }
 
 export interface ScheduleClock {
@@ -726,7 +759,7 @@ export function createScheduleClock(opts: ScheduleClockOptions): ScheduleClock {
 
   /** May this fixed time be started once more? "expired" = its holder went quiet; "failed" = its run ended without finishing. */
   function secondStart(lease: LeaseDoc, now: Date): "expired" | "failed" | null {
-    if (lease.manual || !lease.slotAt || lease.attempt < 1 || lease.attempt >= MAX_STARTS[lease.name]) return null;
+    if (lease.manual || !lease.slotAt || lease.attempt < 1 || lease.attempt >= maxStarts(lease.name)) return null;
     if (now.getTime() - new Date(lease.slotAt).getTime() > lateLimitMs(lease.clock)) return null;
     if (lease.holder) return lease.expiresAt && lease.expiresAt.getTime() <= now.getTime() ? "expired" : null;
     return lease.endedAs === "failed" ? "failed" : null;
@@ -734,7 +767,7 @@ export function createScheduleClock(opts: ScheduleClockOptions): ScheduleClock {
 
   function noteOf(claim: ScheduleClaim, tz: string): string {
     const parts: string[] = [];
-    if (claim.secondStartOf) parts.push(`start ${claim.attempt} of ${MAX_STARTS[claim.name]} — the first ${claim.secondStartOf}`);
+    if (claim.secondStartOf) parts.push(`start ${claim.attempt} of ${maxStarts(claim.name)} — the first ${claim.secondStartOf}`);
     if (claim.replaced) parts.push(`${claim.replaced.host || claim.replaced.systemId}'s lease ran out at ${clockTime(claim.replaced.expiredAt, tz)}${claim.replaced.slotAt ? ` and its ${clockTime(claim.replaced.slotAt, tz)} run did not finish` : ""}`);
     if (claim.lateMs > 90_000) parts.push(`started ${Math.round(claim.lateMs / 60_000)} min late`);
     if (claim.missedBefore > 0) parts.push(`${claim.missedBefore} earlier time(s) passed with no machine awake`);
@@ -803,13 +836,33 @@ export function createScheduleClock(opts: ScheduleClockOptions): ScheduleClock {
     if (giveUp) clearTimeout(giveUp);
   }
 
-  async function serve(first: LeaseDoc, settings: () => Promise<Pick<IOrderSyncSettings, "schedules"> | null>): Promise<void> {
+  /** An external schedule's times changed (nightly ↔ hourly, another hour): the lease takes the new clock and its next time. */
+  async function followClock(lease: LeaseDoc, want: ExternalSchedule["clock"], now: Date): Promise<LeaseDoc> {
+    const c = lease.clock;
+    if (c.kind === want.kind && (c.at || "") === (want.at || "") && Number(c.everyMin) === Number(want.everyMin) && Number(c.phaseMin) === Number(want.phaseMin) && Number(c.lateMin) === Number(want.lateMin)) return lease;
+    const clock = { ...c, ...want };
+    const nextAt = nextSlot(clock, now);
+    const res = await deps.Leases.updateOne({ _id: lease._id, nextAt: lease.nextAt }, { $set: { "clock.kind": want.kind, "clock.at": want.at, "clock.everyMin": want.everyMin, "clock.phaseMin": want.phaseMin, "clock.lateMin": want.lateMin, nextAt } });
+    if (!res.matchedCount) return (await deps.Leases.findById(lease._id).select("-ticks").lean()) || lease;
+    log(`${lease.name}: its times are now ${describeClock(clock)} — next ${clockStamp(nextAt, clock.tz)}`);
+    return { ...lease, clock, nextAt };
+  }
+
+  async function serve(first: LeaseDoc, orderSettings: () => Promise<Pick<IOrderSyncSettings, "schedules"> | null>): Promise<void> {
     const name = first.name;
     const tz = first.clock.tz;
     let now = deps.now();
     let lease = await keepHeld(first, now);
     const runner = opts.runners[name];
     const mayRun = names.includes(name) && Boolean(runner);
+    // An external schedule: its switch and its times come from its own settings, read now.
+    const external = opts.external?.[name];
+    let ext: ExternalSchedule | null = null;
+    if (external) {
+      ext = await external();
+      if (ext) lease = await followClock(lease, ext.clock, now);
+    }
+    const settings = external ? async () => ({ schedules: { [name]: { on: ext?.on === true, changedBy: "", changedAt: null } } }) as Pick<IOrderSyncSettings, "schedules"> : orderSettings;
 
     if (mayRun && !lease.armedAt) lease = await arm(lease, now);
 

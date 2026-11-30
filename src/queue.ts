@@ -402,3 +402,37 @@ export function createCouponWorker(
     maxStalledCount: opts.maxStalledCount ?? 3,
   });
 }
+
+// ── Pincode price check ────────────────────────────────────────────────────
+// One job per (pincode check run, account): the account checks every product
+// of its plan at its one pincode (services/pincodeCheckExecutor.ts). Accounts
+// in parallel up to the run's `parallel` setting. Its own queue: a worker
+// started before it existed never takes these jobs.
+
+export const PRICE_PROBE_QUEUE = "price_probe";
+
+export interface PriceProbeJobData {
+  runId: string;
+  /** The account's index in the run's assignments. */
+  idx: number;
+}
+
+/** `name` is only ever passed by the checks (a throwaway queue); everything else uses the default. */
+export function getPriceProbeQueue(name = PRICE_PROBE_QUEUE): Queue<PriceProbeJobData> {
+  return requestQueue<PriceProbeJobData>(name);
+}
+
+export function createPriceProbeWorker(
+  concurrency: number,
+  processor: (job: Job<PriceProbeJobData>, token: string | undefined) => Promise<void>,
+  opts: RequestWorkerTimings & { queueName?: string } = {}
+) {
+  return new Worker<PriceProbeJobData>(opts.queueName || PRICE_PROBE_QUEUE, processor, {
+    connection: redisConnection(),
+    concurrency: Math.max(1, concurrency),
+    // An account's job runs for minutes (every product at its pincode): a lock renewed while the process lives.
+    lockDuration: opts.lockDuration ?? 2 * 60 * 1000,
+    stalledInterval: opts.stalledInterval ?? 60 * 1000,
+    maxStalledCount: opts.maxStalledCount ?? 3,
+  });
+}

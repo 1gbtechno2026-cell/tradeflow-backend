@@ -27,6 +27,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** The pincode check's own code: the probe, and everything the worker runs for a pincode check. */
 export const PROBE_PATH_ENTRIES = [
   "src/services/httpProbe.ts",
+  "src/services/pincodeCheckPlanner.ts",
+  "src/services/pincodeCheckRuns.ts",
+  "src/services/pincodeCheckExecutor.ts",
+  "src/services/pincodeCheckSchedule.ts",
+  "src/routes/pincodeCheck.ts",
 ];
 
 const FORBIDDEN_MODULES = ["src/services/httpCheckout.ts", "src/services/checkoutRunner.ts", "src/services/paymentPhase.ts", "src/automation/PaymentApiWatcher.ts", "src/automation/FlipkartPayment.ts"];

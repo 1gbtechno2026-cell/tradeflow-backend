@@ -112,6 +112,14 @@ test("outcome mapping", () => {
   assert.equal(m("OUT_OF_STOCK: This item is currently out of stock", "ADD_TO_CART_FAILED"), "out_of_stock");
   assert.equal(m("checkout init refused: Sold Out"), "out_of_stock");
   assert.equal(m("no payment token"), "error");
+  // Flipkart's own words, never rome's JSON keys (first run 2026-12-01 said only "STATUS_CODE").
+  const r = (reason: string) => probeOutcomeOf({ reason }, "500081").reason;
+  assert.equal(r('address edit: rome answered 400: {"STATUS_CODE":400,"ERROR_CODE":"INVALID_INPUT","ERROR_MESSAGE":"Please enter a valid name"}'), "Flipkart refused the address for 500081: INVALID_INPUT — Please enter a valid name");
+  assert.equal(r('address edit: rome answered 400: {"STATUS_CODE":400,"ERROR_MESSAGE":"Address line is too sh'), "Flipkart refused the address for 500081: Address line is too sh", "a body cut short still gives the message");
+  assert.equal(r('address add: rome answered 400: {"ERROR_CODE":"PINCODE_MAPPING_ERROR"}'), "Flipkart refused the address for 500081 (pincode/city): PINCODE_MAPPING_ERROR");
+  assert.equal(r('address edit: rome answered 400: {"STATUS_CODE":400,"REQUEST_ID":"x"}'), 'Flipkart refused the address for 500081: rome answered 400: {"STATUS_CODE":400,"REQUEST_ID":"x"}', "no code, no message → the answer itself");
+  assert.doesNotMatch(r('address edit: rome answered 400: {"STATUS_CODE":400,"ERROR_MESSAGE":"9876543210 is not valid for a@b.com"}'), /9876543210|a@b\.com/, "masked");
+  assert.doesNotMatch(r('address edit: rome answered 400: {"STATUS_CODE":400}'), /: STATUS_CODE$/);
   const e = probeOutcomeOf({ reason: "something about a@b.com and 9876543210" });
   assert.equal(e.outcome, "error");
   assert.doesNotMatch(e.reason, /a@b\.com|9876543210/, "no e-mail or phone in a public reason");

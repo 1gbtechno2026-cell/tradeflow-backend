@@ -95,6 +95,24 @@ const MASK = (s: string) => String(s || "").replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,
  *   out_of_stock     the cart add or the checkout says out of stock / sold out
  *   error            anything else (a Fallback included — probes have no Chrome flow)
  */
+/** Rome's own JSON keys: they look like codes but say nothing about why (the first run, 2026-12-01, reported "STATUS_CODE"). */
+const ROME_KEYS = /^(STATUS_CODE|ERROR_CODE|ERROR_MESSAGE|ERROR_TYPE|REQUEST_ID|RESPONSE|RESPONSE_CODE|SESSION_ID)$/;
+
+/**
+ * Why Flipkart refused the address, in Flipkart's words: its error code (PINCODE_MAPPING_ERROR …) and its message
+ * ("ERROR_MESSAGE" / "message"; the body may be cut short, so an unclosed string is read too). "(pincode/city)" only
+ * when the code says the pincode is not the city's. Neither found → the masked answer itself, so a refusal is never
+ * reported without its cause.
+ */
+export function addressRefusalReason(text: string, pincode = ""): string {
+  const code = [...text.matchAll(/\b([A-Z][A-Z0-9]*_[A-Z0-9_]{3,})\b/g)].map((m) => m[1]).find((c) => !ROME_KEYS.test(c)) || "";
+  const message = (text.match(/"(?:ERROR_MESSAGE|errorMessage|message)"\s*:\s*"((?:[^"\\]|\\.){2,160})/)?.[1] || "").replace(/\\(.)/g, "$1").trim();
+  const status = text.match(/rome answered (\d{3})/)?.[1] || "";
+  const head = `Flipkart refused the address${pincode ? ` for ${pincode}` : ""}${/PINCODE_MAPPING/.test(code) ? " (pincode/city)" : ""}`;
+  const detail = [code, message].filter(Boolean).join(" — ") || MASK(text.replace(/^[^:]*:\s*/, "")).replace(/\s+/g, " ").trim().slice(0, 160) || (status ? `answered ${status}` : "");
+  return MASK(`${head}${detail ? `: ${detail}` : ""}`).slice(0, 240);
+}
+
 export function probeOutcomeOf(failure: { code?: string; reason: string }, pincode = ""): { outcome: ProbeOutcome; reason: string } {
   const code = String(failure.code || "");
   const text = String(failure.reason || "");
@@ -105,8 +123,7 @@ export function probeOutcomeOf(failure: { code?: string; reason: string }, pinco
     return { outcome: "not_deliverable", reason: pincode ? `Not deliverable to ${pincode}` : "Not deliverable to this pincode" };
   }
   if (/PINCODE_MAPPING_ERROR|^address (edit|add)\b|address error on checkout|INVALID_ADDRESS|address .*refused/i.test(text)) {
-    const flipkartCode = [...text.matchAll(/\b([A-Z][A-Z0-9]*_[A-Z0-9_]{3,})\b/g)].map((m) => m[1]).find((c) => !/^ERROR_(CODE|MESSAGE)$/.test(c)) || "";
-    return { outcome: "address_refused", reason: `Flipkart refused the address${pincode ? ` for ${pincode}` : ""} (pincode/city)${flipkartCode ? `: ${flipkartCode}` : ""}` };
+    return { outcome: "address_refused", reason: addressRefusalReason(text, pincode) };
   }
   if (/out of stock|out_of_stock|sold out|currently unavailable|no longer available/i.test(text)) {
     return { outcome: "out_of_stock", reason: "Out of stock" };
